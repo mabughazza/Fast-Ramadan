@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- SECURITY: Content Security Policy — no external scripts, no eval, no inline event handlers -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src https://fonts.gstatic.com;
+    img-src 'self' data: https://api.qrserver.com;
+    connect-src 'self' https://stun.l.google.com:19302 https://stun1.l.google.com:19302;
+    worker-src 'self';
+    form-action 'self';
+    base-uri 'self';
+    object-src 'none';
+  ">
+  <!-- SECURITY: Prevent clickjacking -->
+  <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f0b429">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="الصائم الصغير">
+  <meta name="description" content="لعبة رمضان التفاعلية للأطفال">
+  <title>مغامرة الصائم الصغير 🌙</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============ WELCOME SCREEN ============ -->
+  <div id="screen-welcome" class="screen active">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;">
+      <div class="welcome-moon">🌙</div>
+      <h1 class="welcome-title">مغامرة<br>الصائم الصغير</h1>
+      <p class="welcome-subtitle">لعبة رمضان الأكثر متعةً للأطفال ✨</p>
+
+      <div style="display:flex;flex-direction:column;gap:16px;width:100%;max-width:280px;">
+        <!-- Existing profiles -->
+        <div id="existing-profiles"></div>
+
+        <button class="btn btn-gold btn-lg btn-block" onclick="startNewProfile()">
+          <span>🌟</span> ابدأ مغامرتك!
+        </button>
+        <button id="install-btn" class="btn btn-outline btn-block hidden" onclick="installPWA()">
+          <span>📲</span> ثبّت التطبيق
+        </button>
+      </div>
+
+      <p class="text-xs text-muted" style="margin-top:8px;">رمضان مبارك 1447 هـ 🤲</p>
+    </div>
+  </div>
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <div id="screen-setup" class="screen">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('welcome')">← رجوع</button>
+      <div style="flex:1;text-align:center;">
+        <div class="text-gold bold">إنشاء ملفك 🌟</div>
+      </div>
+    </div>
+
+    <!-- Step 0: Name & Age -->
+    <div class="setup-step active" data-step="0">
+      <div class="text-center mb-12">
+        <div style="font-size:3rem;">👋</div>
+        <h2>أهلاً بك!</h2>
+        <p class="text-muted text-sm">أخبرنا عنك</p>
+      </div>
+      <div class="flex-col gap-12">
+        <div>
+          <label style="font-size:0.9rem;font-weight:700;margin-bottom:6px;display:block;">اسمك 👤</label>
+          <input id="setup-name" type="text" placeholder="اكتب اسمك هنا..." maxlength="20">
+        </div>
+        <div>
+          <label style="font-size:0.9rem;font-weight:700;margin-bottom:6px;display:block;">عمرك 🎂</label>
+          <input id="setup-age" type="number" placeholder="كم عمرك؟" min="3" max="16" value="8">
+        </div>
+        <button class="btn btn-gold btn-lg btn-block" onclick="setupNext()">
+          التالي ←
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 1: Avatar & Hero & Color -->
+    <div class="setup-step" data-step="1">
+      <div class="text-center mb-12">
+        <div style="font-size:3rem;">🎭</div>
+        <h2>اختر شخصيتك</h2>
+      </div>
+
+      <div class="flex-col gap-16">
+        <div>
+          <div class="section-title mb-8">الصورة الرمزية</div>
+          <div class="avatar-grid" id="avatar-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title mb-8">فئة البطل</div>
+          <div class="hero-grid" id="hero-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <div>
+          <div class="section-title mb-8">اللون المفضل</div>
+          <div class="color-grid" id="color-grid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <button class="btn btn-gold btn-lg btn-block" onclick="setupNext()">
+          التالي ←
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 2: Difficulty -->
+    <div class="setup-step" data-step="2">
+      <div class="text-center mb-12">
+        <div style="font-size:3rem;">⚔️</div>
+        <h2>اختر مستوى صعوبتك</h2>
+        <p class="text-muted text-sm">ما نوع رحلتك الرمضانية؟</p>
+      </div>
+
+      <div class="difficulty-grid" id="difficulty-grid">
+        <div class="difficulty-btn" data-diff="easy" onclick="selectDifficulty('easy')">
+          <div class="d-icon">🌸</div>
+          <div>سهل</div>
+          <div class="text-xs text-muted">للمبتدئين</div>
+        </div>
+        <div class="difficulty-btn selected" data-diff="normal" onclick="selectDifficulty('normal')">
+          <div class="d-icon">⭐</div>
+          <div>عادي</div>
+          <div class="text-xs text-muted">للشجعان</div>
+        </div>
+        <div class="difficulty-btn" data-diff="hero" onclick="selectDifficulty('hero')">
+          <div class="d-icon">🏆</div>
+          <div>بطل</div>
+          <div class="text-xs text-muted">للأبطال فقط!</div>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-lg btn-block mt-16" onclick="setupNext()">
+        التالي ←
+      </button>
+    </div>
+
+    <!-- Step 3: Plan Sliders -->
+    <div class="setup-step" data-step="3">
+      <div class="text-center mb-12">
+        <div style="font-size:3rem;">🗓️</div>
+        <h2>خطتك لرمضان</h2>
+        <p class="text-muted text-sm">يمكنك تعديل عدد الأيام لكل هدف</p>
+      </div>
+
+      <div class="plan-sliders">
+        <div class="card mb-8">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>🕛 أيام الظهر</span>
+              <span id="slider-dhuhr-val" class="slider-val">15 يوم</span>
+            </div>
+            <input type="range" id="slider-dhuhr" min="0" max="30" value="15" oninput="onSliderChange('dhuhr')">
+          </div>
+        </div>
+        <div class="card mb-8">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>🕒 أيام العصر</span>
+              <span id="slider-asr-val" class="slider-val">10 يوم</span>
+            </div>
+            <input type="range" id="slider-asr" min="0" max="30" value="10" oninput="onSliderChange('asr')">
+          </div>
+        </div>
+        <div class="card">
+          <div class="slider-row">
+            <div class="slider-label">
+              <span>🌅 أيام المغرب</span>
+              <span id="slider-maghrib-val" class="slider-val">5 يوم</span>
+            </div>
+            <input type="range" id="slider-maghrib" min="0" max="30" value="5" oninput="onSliderChange('maghrib')">
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart total tracker -->
+      <div id="slider-total-info" style="text-align:center;padding:8px;border-radius:10px;background:var(--surface);margin-top:8px;font-weight:700;font-size:0.85rem;color:var(--teal);">
+        المجموع: 30 من أصل 30 يوماً
+      </div>
+
+      <div class="why-bubble mt-12">
+        <p class="text-sm">🗺️ الترتيب دائماً: الظهر ← العصر ← المغرب. المجموع لا يتجاوز 30 يوماً تلقائياً!</p>
+      </div>
+
+      <button class="btn btn-gold btn-lg btn-block mt-16" onclick="setupNext()">
+        🚀 ابدأ المغامرة!
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ HOME SCREEN ============ -->
+  <div id="screen-home" class="screen">
+
+    <!-- Header -->
+    <div class="home-header">
+      <div id="h-avatar" class="home-avatar" onclick="showScreen('profiles')">🐉</div>
+      <div style="flex:1;padding:0 12px;">
+        <div id="h-greeting" class="home-greeting">الأربعاء - يوم 1 رمضان</div>
+        <div id="h-name" class="home-name">المغامر</div>
+      </div>
+      <div id="h-day" class="home-day-badge">اليوم 1</div>
+    </div>
+
+    <!-- Notification prompt -->
+    <div id="notif-prompt" class="notif-prompt hidden">
+      <span style="font-size:1.5rem;">🔔</span>
+      <span class="notif-text">فعّل التنبيهات لتذكيرك بوقت الإفطار!</span>
+      <button class="btn btn-teal btn-sm" onclick="requestNotifPermission()">فعّل</button>
+    </div>
+
+    <!-- Surprise day banner -->
+    <div id="surprise-banner" class="surprise-banner hidden">
+      <div class="surprise-icon">🎊</div>
+      <div class="surprise-text">
+        <div class="surprise-title">يوم المفاجأة! نقاطك مضاعفة! 🎉</div>
+        <div class="surprise-sub">نقاطك اليوم × 2 — استغل الفرصة!</div>
+      </div>
+    </div>
+
+    <!-- Mascot -->
+    <div class="mascot-area">
+      <div class="mascot-char">🧙</div>
+      <div class="mascot-bubble" id="mascot-tip">مرحباً! جاهز لمغامرة اليوم؟ 🌟</div>
+    </div>
+
+    <!-- Main Timer Card -->
+    <div class="timer-card">
+      <div class="timer-target-label">العد التنازلي حتى</div>
+      <div class="timer-target-name" id="timer-target-name">الهدف: الظهر</div>
+      <div class="timer-display" id="timer-main">00:00:00</div>
+      <div class="timer-strong-text" id="strong-text">💪 صامرت بشجاعة!</div>
+
+      <div class="fast-progress-wrap">
+        <div class="progress-label">
+          <span>الفجر</span>
+          <span>المغرب</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+          <div class="progress-target-marker" id="progress-target-marker" style="right:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bonus Maghrib Timer -->
+    <div id="bonus-timer-section" class="bonus-timer hidden">
+      <div>
+        <div class="bonus-timer-label">🌟 بونص! حتى المغرب</div>
+        <div class="text-xs text-muted">إذا واصلت ستكسب نقاطاً إضافية!</div>
+      </div>
+      <div class="bonus-timer-time" id="timer-bonus">--:--:--</div>
+    </div>
+
+    <!-- Hunger Monster -->
+    <div class="card monster-section">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="monster-wrap">
+          <span id="monster-char" class="monster-char">👹</span>
+          <div class="monster-health-bar">
+            <div id="monster-health" class="monster-health-fill" style="width:100%"></div>
+          </div>
+          <div class="monster-label">وحش الجوع</div>
+        </div>
+        <div style="flex:1;">
+          <div class="text-sm bold">كلما صُمت أكثر،</div>
+          <div class="text-sm text-muted">كلما ضعف وحش الجوع! 💪</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-header">
+      <div class="section-title">🎮 إجراءات سريعة</div>
+    </div>
+    <div class="quick-actions">
+      <button class="action-btn success-btn" onclick="claimTargetSuccess()">
+        <span class="a-icon">🏆</span>
+        <span>وصلت لهدفي!</span>
+      </button>
+      <button class="action-btn bonus-btn" onclick="claimMaghribBonus()">
+        <span class="a-icon">🌅</span>
+        <span>أتممت حتى المغرب!</span>
+      </button>
+      <button class="action-btn" onclick="logDeed('suhoor')">
+        <span class="a-icon">🌙</span>
+        <span>صحيت السحور</span>
+      </button>
+      <button class="action-btn ate-btn" onclick="showAteModal()">
+        <span class="a-icon">😔</span>
+        <span>أكلت / شربت</span>
+      </button>
+    </div>
+
+    <!-- Today Status -->
+    <div id="today-status"></div>
+
+    <!-- Good Deeds -->
+    <div class="section-header mt-8">
+      <div class="section-title">🌟 أعمالي الحسنة اليوم</div>
+      <div class="section-badge">+نقاط</div>
+    </div>
+    <div class="deeds-grid" id="deeds-grid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Daily Quests -->
+    <div class="section-header mt-12">
+      <div class="section-title">📜 مهام اليوم</div>
+      <div class="section-badge" id="quests-progress">0/7</div>
+    </div>
+    <div class="quest-list" id="quest-list">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Quiz + Actions -->
+    <div class="quiz-banner mt-12">
+      <div class="quiz-banner-text">
+        <div class="bold">🧠 مسابقة اليوم</div>
+        <div class="text-xs text-muted">10 أسئلة رمضانية — اكسب نقاطاً إضافية!</div>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="startQuiz()">ابدأ!</button>
+    </div>
+
+    <!-- Night Mode & Settings -->
+    <div class="flex gap-8 mt-12">
+      <button class="btn btn-ghost" style="flex:1;" onclick="toggleNightMode()">🌙 وضع الليل</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="showScreen('certificate')">🏅 شهادتي</button>
+      <button class="btn btn-ghost" style="flex:1;" onclick="showScreen('parent')">🔒 الوالدين</button>
+    </div>
+
+  </div>
+
+  <!-- ============ PROGRESS SCREEN ============ -->
+  <div id="screen-progress" class="screen">
+    <div class="screen-title">🗺️ رحلتي في رمضان</div>
+
+    <!-- XP Bar -->
+    <div class="xp-bar-wrap">
+      <div class="xp-header">
+        <span class="bold">مستواك</span>
+        <span id="prog-level" class="level-badge">مبتدئ 🌱</span>
+      </div>
+      <div class="xp-track">
+        <div id="prog-xp-fill" class="xp-fill" style="width:0%"></div>
+      </div>
+      <div class="text-xs text-muted mt-8" id="prog-xp-label">0 / 200 XP</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div id="stat-pts" class="stat-val">0</div>
+        <div class="stat-label">مجموع النقاط</div>
+      </div>
+      <div class="stat-card">
+        <div id="stat-streak" class="stat-val">0🔥</div>
+        <div class="stat-label">الأيام المتتالية</div>
+      </div>
+      <div class="stat-card">
+        <div id="stat-days" class="stat-val">0</div>
+        <div class="stat-label">أيام ناجحة</div>
+      </div>
+      <div class="stat-card">
+        <div id="stat-grace" class="stat-val">3</div>
+        <div class="stat-label">رموز العفو</div>
+      </div>
+    </div>
+
+    <!-- Journey Map -->
+    <div class="section-header">
+      <div class="section-title">🗺️ خريطة المغامرة</div>
+    </div>
+    <div class="card journey-map">
+      <div class="journey-stages" id="journey-stages">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Good Deeds Tree -->
+    <div class="section-header mt-8">
+      <div class="section-title">🌳 شجرة الأعمال الصالحة</div>
+    </div>
+    <div class="tree-container">
+      <div id="tree-char" class="tree-display">🌱</div>
+      <div id="tree-label" class="tree-label">ابدأ أعمالك لتنمو الشجرة!</div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="section-header mt-8">
+      <div class="section-title">🏅 شاراتي</div>
+    </div>
+    <div class="achievements-grid" id="achievements-grid">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- ICS Export -->
+    <div class="section-header mt-8">
+      <div class="section-title">📅 تصدير التقويم</div>
+    </div>
+    <div class="ics-section">
+      <button class="btn btn-outline btn-block" onclick="exportICS('maghrib')">
+        🌅 تصدير مواعيد الإفطار
+      </button>
+      <button class="btn btn-outline btn-block" onclick="exportICS('suhoor')">
+        🌙 تصدير مواعيد السحور
+      </button>
+      <button class="btn btn-outline btn-block" onclick="exportICS('all')">
+        📆 تصدير الكل
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ============ SHOP SCREEN ============ -->
+  <div id="screen-shop" class="screen">
+    <div class="screen-title">🏪 المتجر</div>
+    <div class="shop-points card text-center mb-8" style="padding:12px;">
+      نقاطك: <span id="shop-pts">0</span> 🌟
+    </div>
+
+    <div class="section-title mb-8">⚡ المتجر الجائزة</div>
+    <div class="shop-grid" id="shop-grid">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ============ PROFILES SCREEN ============ -->
+  <div id="screen-profiles" class="screen">
+    <div class="screen-title">👥 لوحة الإخوة والأخوات</div>
+
+    <div class="leaderboard" id="leaderboard">
+      <!-- Rendered by JS -->
+    </div>
+
+    <div class="flex-col gap-8 mt-12">
+      <button class="btn btn-gold btn-block" onclick="addNewProfile()">
+        <span>➕</span> إضافة لاعب جديد
+      </button>
+      <button class="btn btn-teal btn-block" onclick="showScreen('sync')">
+        <span>📡</span> مزامنة مع جهاز آخر
+      </button>
+      <p class="text-xs text-muted text-center">تنافس بشكل ودي - كل النقاط محلية فقط 🏠</p>
+    </div>
+  </div>
+
+  <!-- ============ CERTIFICATE SCREEN ============ -->
+  <div id="screen-certificate" class="screen">
+    <div class="flex gap-8 mb-12">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('home')">← رجوع</button>
+      <button class="btn btn-teal btn-sm" onclick="printCertificate()">🖨️ طباعة</button>
+    </div>
+    <div class="screen-title">📜 شهادة التقدير</div>
+
+    <div class="certificate-frame" id="cert-frame">
+      <div class="cert-crescent">🌙</div>
+      <div class="cert-title">شهادة صائم صغير متميز</div>
+      <div style="font-size:3.5rem;margin:8px 0;" id="cert-avatar">🐉</div>
+      <div class="cert-name" id="cert-name">المغامر</div>
+      <div class="cert-level-badge" id="cert-level">مبتدئ 🌱</div>
+      <div class="text-muted text-sm" style="margin:8px 0;">أتم بنجاح</div>
+      <div style="font-size:1.8rem;font-weight:900;color:var(--gold);" id="cert-days">0 يوم</div>
+      <div class="text-muted text-sm">من رمضان المبارك 1447 هـ</div>
+      <div class="cert-stats-row">
+        <div><span id="cert-points">0</span> نقطة</div>
+        <div><span id="cert-streak">0</span> يوم متتالي 🔥</div>
+      </div>
+      <div class="cert-date" id="cert-date"></div>
+      <div class="cert-stamp">بسم الله الرحمن الرحيم 🤲</div>
+    </div>
+
+    <!-- Family Leaderboard on certificate -->
+    <div class="card mt-12">
+      <div class="section-title mb-8">🏆 ترتيب العائلة</div>
+      <div id="cert-all-profiles"></div>
+    </div>
+
+    <div class="flex gap-8 mt-12">
+      <button class="btn btn-gold" style="flex:1;" onclick="printCertificate()">🖨️ طباعة</button>
+      <button class="btn btn-outline" style="flex:1;" onclick="showScreen('profiles')">👥 شهادات الجميع</button>
+    </div>
+    <p class="text-sm text-muted text-center mt-8">📸 خذ صورة شاشة وشاركها مع عائلتك!</p>
+  </div>
+
+  <!-- ============ PARENT SCREEN ============ -->
+  <div id="screen-parent" class="screen">
+    <button class="btn btn-ghost btn-sm mb-12" onclick="showScreen('home')">← رجوع</button>
+    <div class="screen-title">🔒 منطقة الوالدين</div>
+
+    <div id="parent-lock" class="parent-lock">
+      <div style="font-size:4rem;">🔐</div>
+      <h3>أجب على السؤال للدخول</h3>
+      <div class="math-question" id="math-q">؟ × ؟</div>
+      <input id="math-answer" type="number" placeholder="إجابتك..." style="max-width:200px;text-align:center;font-size:1.5rem;">
+      <button class="btn btn-gold" onclick="checkParentPin()">دخول ←</button>
+    </div>
+
+    <div id="parent-content" class="hidden flex-col gap-12">
+      <div class="card">
+        <div class="section-title mb-8">📊 تعديل جدول الإمساكية</div>
+        <p class="text-sm text-muted mb-8">الصق بيانات JSON لجدول الأوقات</p>
+        <textarea id="timetable-json" style="height:200px;font-size:0.75rem;direction:ltr;"></textarea>
+        <button class="btn btn-teal btn-block mt-8" onclick="saveTimetable()">💾 حفظ الجدول</button>
+      </div>
+
+      <!-- Custom Quiz Questions -->
+      <div class="card">
+        <div class="section-title mb-8">🧠 أسئلة مخصصة للمسابقة</div>
+        <p class="text-xs text-muted mb-8">أضف أسئلتك الخاصة لتظهر في مسابقة الأطفال اليومية</p>
+        <input id="custom-q-text" type="text" placeholder="نص السؤال..." maxlength="200" style="margin-bottom:6px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input id="custom-q-opt-a" type="text" placeholder="خيار 1" maxlength="80">
+          <input id="custom-q-opt-b" type="text" placeholder="خيار 2" maxlength="80">
+          <input id="custom-q-opt-c" type="text" placeholder="خيار 3" maxlength="80">
+          <input id="custom-q-opt-d" type="text" placeholder="خيار 4" maxlength="80">
+        </div>
+        <select id="custom-q-answer" style="margin-bottom:8px;width:100%;">
+          <option value="0">✅ الإجابة الصحيحة: الخيار 1</option>
+          <option value="1">✅ الإجابة الصحيحة: الخيار 2</option>
+          <option value="2">✅ الإجابة الصحيحة: الخيار 3</option>
+          <option value="3">✅ الإجابة الصحيحة: الخيار 4</option>
+        </select>
+        <button class="btn btn-teal btn-block" onclick="addCustomQuestion()">➕ إضافة السؤال</button>
+        <div id="custom-questions-list" class="mt-12"></div>
+      </div>
+
+      <!-- Eid Confirmation Manual -->
+      <div class="card">
+        <div class="section-title mb-8">🌙 تأكيد العيد</div>
+        <p class="text-xs text-muted mb-8">في اليوم 29 ستظهر رسالة تلقائية. يمكنك التأكيد يدوياً هنا.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn btn-gold" onclick="answerEidQuestion(true)">🎉 العيد غداً!</button>
+          <button class="btn btn-outline" onclick="answerEidQuestion(false)">📅 نكمل الثلاثين</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title mb-8">⚠️ خيارات متقدمة</div>
+        <button class="btn btn-rose btn-block" onclick="confirmReset()">🔄 إعادة تعيين الشهر</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav id="bottom-nav">
+  <button class="nav-btn" data-screen="home" onclick="showScreen('home')">
+    <span class="icon">🏠</span>
+    <span>الرئيسية</span>
+  </button>
+  <button class="nav-btn" data-screen="progress" onclick="showScreen('progress')">
+    <span class="icon">🗺️</span>
+    <span>رحلتي</span>
+  </button>
+  <button class="nav-btn" data-screen="shop" onclick="showScreen('shop')">
+    <span class="icon">🏪</span>
+    <span>المتجر</span>
+  </button>
+  <button class="nav-btn" data-screen="profiles" onclick="showScreen('profiles')">
+    <span class="icon">👥</span>
+    <span>العائلة</span>
+  </button>
+  <button class="nav-btn" onclick="openModal('modal-settings')">
+    <span class="icon">⚙️</span>
+    <span>الإعدادات</span>
+  </button>
+</nav>
+
+<!-- ============ MODALS ============ -->
+
+<!-- Ate/Drank Modal -->
+<div id="modal-ate" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-ate')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">😔 ما سبب الأكل أو الشرب؟</div>
+    <p class="text-sm text-muted text-center mb-12">لا تقلق، اختر السبب الصحيح 💙</p>
+    <div class="reason-grid">
+      <button class="reason-btn" onclick="confirmAte('sick')">
+        <span class="reason-icon">🤒</span>
+        <div>
+          <div>مريض</div>
+          <div class="text-xs text-muted">الصحة أولاً - لا خسارة ❤️</div>
+        </div>
+      </button>
+      <button class="reason-btn" onclick="confirmAte('forgot')">
+        <span class="reason-icon">😅</span>
+        <div>
+          <div>نسيت</div>
+          <div class="text-xs text-muted">استخدام رمز العفو إذا بقي لديك</div>
+        </div>
+      </button>
+      <button class="reason-btn" onclick="confirmAte('needed')">
+        <span class="reason-icon">💪</span>
+        <div>
+          <div>احتجت بشدة</div>
+          <div class="text-xs text-muted">نقاط جزئية حسب ما وصلت</div>
+        </div>
+      </button>
+    </div>
+    <button class="btn btn-outline btn-block mt-12" onclick="closeModal('modal-ate')">إلغاء</button>
+  </div>
+</div>
+
+<!-- Why Bubble Modal -->
+<div id="modal-why" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-why')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💬 لماذا؟</div>
+    <div id="why-bubble" class="why-bubble" id="why-msg">
+      <p id="why-msg">...</p>
+    </div>
+    <button class="btn btn-gold btn-block mt-12" onclick="closeModal('modal-why')">فهمت! 👍</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="modal-settings" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-settings')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚙️ الإعدادات</div>
+    <div class="flex-col gap-8">
+      <div class="card">
+        <div class="section-title mb-8">🔔 وقت التذكير قبل الهدف</div>
+        <select id="notif-mins" onchange="saveNotifPref()">
+          <option value="5">5 دقائق</option>
+          <option value="10" selected>10 دقائق</option>
+          <option value="15">15 دقيقة</option>
+          <option value="30">30 دقيقة</option>
+        </select>
+      </div>
+      <button class="btn btn-outline btn-block" onclick="toggleNightMode();closeModal('modal-settings')">🌙 تبديل وضع الليل</button>
+      <button class="btn btn-outline btn-block" onclick="requestNotifPermission()">🔔 تفعيل التنبيهات</button>
+      <button class="btn btn-outline btn-block" onclick="showScreen('parent');closeModal('modal-settings')">🔒 منطقة الوالدين</button>
+    </div>
+    <button class="btn btn-ghost btn-block mt-8" onclick="closeModal('modal-settings')">إغلاق</button>
+  </div>
+</div>
+
+<!-- ============ OVERLAYS ============ -->
+
+<!-- Adhan Overlay -->
+<div id="adhan-overlay" class="adhan-overlay" onclick="this.classList.remove('show')">
+  <div class="adhan-moon">🌙</div>
+  <div class="adhan-title" id="adhan-title">حان وقت الإفطار!</div>
+  <div class="adhan-subtitle">اضغط في أي مكان للإغلاق</div>
+</div>
+
+<!-- Chest Overlay -->
+<div id="chest-overlay" class="chest-overlay" onclick="this.classList.remove('show')">
+  <div class="chest-icon">🎁</div>
+  <div style="font-size:1.5rem;font-weight:900;color:var(--gold);text-align:center;">4 أيام متتالية!</div>
+  <div style="font-size:1rem;color:var(--text-muted);">🏆 حصلت على صندوق الكنز الخاص!</div>
+  <div style="font-size:1.2rem;color:var(--teal);font-weight:800;">+200 نقطة إضافية 🌟</div>
+  <div style="color:var(--text-muted);font-size:0.85rem;margin-top:8px;">اضغط للإغلاق</div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div id="toast-container"></div>
+
+<!-- ============ SYNC SCREEN ============ -->
+<div id="screen-sync" class="screen">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('profiles')">← رجوع</button>
+    <div class="screen-title" style="flex:1;margin:0;">📡 مزامنة العائلة</div>
+  </div>
+
+  <div id="sync-status" class="sync-status-msg" style="text-align:center;padding:10px;font-weight:700;border-radius:12px;background:var(--surface);margin-bottom:12px;">
+    اختر طريقة الاتصال 👇
+  </div>
+
+  <!-- Tabs -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-gold" onclick="showSyncTab('wifi')">📡 WiFi مباشر</button>
+    <button class="btn btn-teal" onclick="showSyncTab('code')">🔑 كود مشفر</button>
+  </div>
+
+  <!-- WiFi Tab: WebRTC Direct -->
+  <div id="sync-tab-wifi" class="sync-tab">
+    <div class="card mb-12">
+      <div class="section-title mb-8">📺 الجهاز الأول (المضيف)</div>
+      <p class="text-xs text-muted mb-8">اضغط "ابدأ الاستضافة" للحصول على كود الاتصال</p>
+      <button class="btn btn-gold btn-block" onclick="startHostSync()">🏠 ابدأ الاستضافة</button>
+      <div id="sync-offer-box" class="hidden mt-12">
+        <div class="text-sm bold mb-8">📋 شارك هذا الكود مع الجهاز الثاني:</div>
+        <textarea id="sync-offer-text" style="height:80px;font-size:0.65rem;direction:ltr;word-break:break-all;" readonly></textarea>
+        <button class="btn btn-outline btn-block mt-8" onclick="copySyncCode('sync-offer-text')">📋 نسخ الكود</button>
+        <img id="sync-qr" class="hidden mt-8" style="width:180px;height:180px;margin:auto;display:block;border-radius:12px;" alt="QR Code">
+      </div>
+    </div>
+
+    <div id="sync-step-2" class="card mb-12 hidden">
+      <div class="section-title mb-8">⏳ انتظر الرد من الجهاز الثاني</div>
+      <p class="text-xs text-muted mb-8">بعد أن يرسل الجهاز الثاني كود الرد، الصقه هنا:</p>
+      <textarea id="sync-answer-input" style="height:80px;font-size:0.65rem;direction:ltr;" placeholder="الصق كود الرد هنا..."></textarea>
+      <button class="btn btn-teal btn-block mt-8" onclick="submitAnswerCode()">✅ أكمل الاتصال</button>
+    </div>
+
+    <div id="sync-step-4" class="card mb-12 hidden">
+      <div class="text-center">
+        <div style="font-size:3rem;">✅</div>
+        <div class="bold text-green">متصل بنجاح!</div>
+      </div>
+      <button class="btn btn-gold btn-block mt-12" onclick="doWebRTCSync()">🔄 مزامنة الآن</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="card">
+      <div class="section-title mb-8">📲 الجهاز الثاني (الضيف)</div>
+      <p class="text-xs text-muted mb-8">الصق كود الاتصال من الجهاز الأول:</p>
+      <textarea id="sync-guest-input" style="height:80px;font-size:0.65rem;direction:ltr;" placeholder="الصق كود الاتصال هنا..."></textarea>
+      <button class="btn btn-teal btn-block mt-8" onclick="startGuestSync()">🔗 انضم للاتصال</button>
+      <div id="sync-answer-box" class="hidden mt-12">
+        <div class="text-sm bold mb-8">📋 أرسل هذا الكود للجهاز الأول:</div>
+        <textarea id="sync-answer-text" style="height:80px;font-size:0.65rem;direction:ltr;word-break:break-all;" readonly></textarea>
+        <button class="btn btn-outline btn-block mt-8" onclick="copySyncCode('sync-answer-text')">📋 نسخ كود الرد</button>
+        <img id="sync-answer-qr" class="hidden mt-8" style="width:180px;height:180px;margin:auto;display:block;border-radius:12px;" alt="QR Code">
+      </div>
+    </div>
+  </div>
+
+  <!-- Code Tab: Encrypted Text -->
+  <div id="sync-tab-code" class="sync-tab hidden">
+    <div class="why-bubble mb-12">
+      <p class="text-sm">🔐 الكود مشفر ببيانات لا يعرفها إلا أفراد عائلتك. استخدم رمزاً يعرفه الجميع (مثل اسم العائلة).</p>
+    </div>
+
+    <div class="card mb-12">
+      <div class="section-title mb-8">📤 تصدير بياناتك</div>
+      <input id="sync-pin-export" type="text" placeholder="رمز العائلة (مثال: family123)" maxlength="32" style="margin-bottom:8px;">
+      <button class="btn btn-gold btn-block" onclick="exportSyncCode()">🔐 إنشاء الكود</button>
+      <div id="sync-code-output" class="hidden mt-12">
+        <div class="text-sm bold mb-8">📋 هذا هو كودك المشفر:</div>
+        <textarea id="sync-code-text" style="height:80px;font-size:0.65rem;direction:ltr;word-break:break-all;" readonly></textarea>
+        <button class="btn btn-outline btn-block mt-8" onclick="copySyncCode('sync-code-text')">📋 نسخ الكود</button>
+        <img id="sync-code-qr" class="hidden mt-8" style="width:180px;height:180px;margin:auto;display:block;border-radius:12px;" alt="QR Code">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title mb-8">📥 استيراد من جهاز آخر</div>
+      <input id="sync-pin-import" type="text" placeholder="رمز العائلة" maxlength="32" style="margin-bottom:8px;">
+      <textarea id="sync-code-input" style="height:80px;font-size:0.65rem;direction:ltr;" placeholder="الصق الكود المستلم هنا..."></textarea>
+      <button class="btn btn-teal btn-block mt-8" onclick="importSyncCode()">📥 استيراد</button>
+    </div>
+  </div>
+
+  <div class="why-bubble mt-12">
+    <p class="text-sm">🔒 <strong>الأمان:</strong> الاتصال المباشر مشفر تلقائياً بـ WebRTC DTLS. الكود النصي مشفر بـ AES-256-GCM. لا توجد خوادم وسيطة تحتفظ ببياناتك.</p>
+  </div>
+</div>
+
+<!-- ============ CONFIRM RESET MODAL ============ -->
+<div id="modal-confirm-reset" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-confirm-reset')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="color:var(--rose)">⚠️ تأكيد الحذف</div>
+    <p class="text-sm text-center" style="margin-bottom:16px;">هل أنت متأكد؟ ستُحذف جميع بيانات الشهر بشكل نهائي.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-confirm-reset')">إلغاء</button>
+      <button class="btn btn-rose" onclick="doReset()">نعم، احذف</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ QUIZ SCREEN ============ -->
+<div id="screen-quiz" class="screen">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('home')">← رجوع</button>
+    <div class="screen-title" style="flex:1;margin:0;">🧠 مسابقة رمضان</div>
+  </div>
+  <div id="quiz-container">
+    <div class="text-center" style="padding:40px 0;">
+      <div style="font-size:3rem;">🌙</div>
+      <p>جاري تحميل الأسئلة...</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EID QUESTION OVERLAY ============ -->
+<div id="eid-question-overlay" class="modal-overlay hidden" style="z-index:9999;background:rgba(0,0,0,0.92);">
+  <div class="modal-sheet" style="text-align:center;max-width:400px;">
+    <div style="font-size:4rem;">🌙✨</div>
+    <h2 style="color:var(--gold);margin:12px 0;">هلال العيد</h2>
+    <p style="margin-bottom:20px;font-size:1.1rem;">هل تم إعلان أن غداً أول أيام عيد الفطر؟</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <button class="btn btn-gold" style="padding:16px;font-size:1.1rem;" onclick="answerEidQuestion(true)">
+        🎉<br>نعم!<br>عيد غداً
+      </button>
+      <button class="btn btn-outline" style="padding:16px;font-size:1.1rem;" onclick="answerEidQuestion(false)">
+        📅<br>لا<br>نكمل الثلاثين
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EID CELEBRATION OVERLAY ============ -->
+<div id="eid-celebration-overlay" class="modal-overlay hidden" style="z-index:9998;background:linear-gradient(135deg,#1a0a3d 0%,#0f1b3d 100%);">
+  <div style="text-align:center;padding:32px 24px;max-width:420px;margin:auto;">
+    <div style="font-size:5rem;animation:float 2s ease-in-out infinite;">🌙</div>
+    <h1 style="font-size:2.2rem;color:var(--gold);margin:16px 0;font-family:'Amiri',serif;">
+      عيد مبارك
+    </h1>
+    <p style="font-size:1.3rem;color:var(--teal);margin-bottom:8px;">
+      وكل عام وأنتم بخير 🎊
+    </p>
+    <p style="font-size:1rem;color:rgba(255,255,255,0.8);margin-bottom:24px;">
+      أتممتم شهر رمضان المبارك بنجاح — بارك الله فيكم!
+    </p>
+
+    <!-- Winner announcement -->
+    <div class="winner-card">
+      <div style="font-size:2rem;">🏆</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--gold);">بطل رمضان</div>
+      <div id="winner-avatar" style="font-size:3rem;margin:8px 0;">🐉</div>
+      <div id="winner-name" style="font-size:1.5rem;font-weight:900;color:white;">—</div>
+      <div id="winner-points" style="font-size:1rem;color:var(--teal);margin-top:4px;">0 نقطة</div>
+    </div>
+
+    <div class="flex-col gap-8 mt-20">
+      <button class="btn btn-gold btn-lg btn-block" onclick="showScreen('certificate')">
+        📜 احصل على شهادتك
+      </button>
+      <button class="btn btn-outline btn-block" onclick="hideEidCelebration()">
+        مشاهدة القائمة الكاملة
+      </button>
+    </div>
+    <div style="display:flex;justify-content:center;gap:8px;margin-top:16px;font-size:1.5rem;">
+      🌟🎊🌙🎊🌟
+    </div>
+  </div>
+</div>
+
+<!-- SECURITY: Load security.js FIRST, then sync.js, then app, then UI bootstrap -->
+<script src="./security.js"></script>
+<script src="./sync.js"></script>
+<script src="./app.js"></script>
+<script src="./ui-bootstrap.js"></script>
+</body>
+</html>

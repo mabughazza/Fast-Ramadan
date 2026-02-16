@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <!-- Background gradient: deep night sky -->
+    <radialGradient id="bgGrad" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#1e2d6b"/>
+      <stop offset="100%" stop-color="#090e24"/>
+    </radialGradient>
+    <!-- Gold gradient for moon -->
+    <radialGradient id="moonGrad" cx="35%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffe066"/>
+      <stop offset="60%" stop-color="#f0b429"/>
+      <stop offset="100%" stop-color="#c07b00"/>
+    </radialGradient>
+    <!-- Glow filter -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Star shape -->
+    <polygon id="star" points="6,0 7.5,4.5 12,4.5 8.5,7.5 10,12 6,9 2,12 3.5,7.5 0,4.5 4.5,4.5" fill="#ffe066"/>
+  </defs>
+
+  <!-- Background circle -->
+  <circle cx="256" cy="256" r="256" fill="url(#bgGrad)"/>
+
+  <!-- Subtle star field -->
+  <g opacity="0.7">
+    <circle cx="60" cy="80" r="2.5" fill="#fff" opacity="0.8"/>
+    <circle cx="130" cy="50" r="1.5" fill="#fff" opacity="0.6"/>
+    <circle cx="200" cy="30" r="2" fill="#fff" opacity="0.9"/>
+    <circle cx="320" cy="45" r="1.8" fill="#fff" opacity="0.7"/>
+    <circle cx="400" cy="70" r="2.5" fill="#fff" opacity="0.8"/>
+    <circle cx="450" cy="130" r="1.5" fill="#fff" opacity="0.6"/>
+    <circle cx="80" cy="160" r="1.5" fill="#fff" opacity="0.5"/>
+    <circle cx="470" cy="200" r="2" fill="#fff" opacity="0.7"/>
+    <circle cx="40" cy="280" r="1.8" fill="#ffe066" opacity="0.6"/>
+    <circle cx="480" cy="300" r="1.5" fill="#fff" opacity="0.5"/>
+    <!-- Twinkling stars top -->
+    <use href="#star" transform="translate(55,40) scale(1.2)"/>
+    <use href="#star" transform="translate(380,28) scale(0.9)"/>
+    <use href="#star" transform="translate(430,90) scale(0.7)"/>
+  </g>
+
+  <!-- Large crescent moon top-right -->
+  <g filter="url(#glow)">
+    <circle cx="350" cy="130" r="90" fill="url(#moonGrad)"/>
+    <!-- Inner circle to create crescent shape -->
+    <circle cx="390" cy="105" r="75" fill="#090e24"/>
+    <!-- Moon glow ring -->
+    <circle cx="350" cy="130" r="92" fill="none" stroke="#f0b429" stroke-width="2" opacity="0.4"/>
+  </g>
+
+  <!-- Stars on crescent -->
+  <g filter="url(#softGlow)">
+    <use href="#star" transform="translate(265,62) scale(1.8)" fill="#ffe066"/>
+    <use href="#star" transform="translate(296,38) scale(1.2)" fill="#fff"/>
+  </g>
+
+  <!-- Child silhouette (sitting cross-legged, praying hands) -->
+  <!-- Body -->
+  <g transform="translate(110, 190)">
+    <!-- Child's robe/thobe -->
+    <ellipse cx="145" cy="250" rx="110" ry="40" fill="#1e3a7a" opacity="0.7"/>
+    <!-- Main body robe -->
+    <path d="M90,180 C80,220 75,280 70,310 L220,310 C215,280 210,220 200,180 Z" fill="#2a4fa0"/>
+    <!-- White collar detail -->
+    <path d="M120,180 L145,200 L170,180" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+
+    <!-- Arms raised in dua (supplication) -->
+    <!-- Left arm -->
+    <path d="M90,200 C60,185 40,170 50,155 C58,142 75,148 90,165" fill="#f5c5a3" stroke="#e0a57a" stroke-width="1.5"/>
+    <!-- Right arm -->
+    <path d="M200,200 C230,185 250,170 240,155 C232,142 215,148 200,165" fill="#f5c5a3" stroke="#e0a57a" stroke-width="1.5"/>
+    <!-- Hands (cupped for dua) -->
+    <ellipse cx="50" cy="150" rx="18" ry="12" fill="#f5c5a3" transform="rotate(-20,50,150)"/>
+    <ellipse cx="240" cy="150" rx="18" ry="12" fill="#f5c5a3" transform="rotate(20,240,150)"/>
+
+    <!-- Head with kufi/cap -->
+    <circle cx="145" cy="155" r="55" fill="#f5c5a3"/>
+    <!-- Kufi hat -->
+    <ellipse cx="145" cy="107" rx="52" ry="20" fill="#1e3a7a"/>
+    <path d="M93,120 Q145,90 197,120" fill="#2a4fa0"/>
+    <!-- Kufi decorative stripe -->
+    <ellipse cx="145" cy="108" rx="48" ry="8" fill="none" stroke="#f0b429" stroke-width="2.5" opacity="0.8"/>
+
+    <!-- Face features: closed eyes (fasting/praying expression) -->
+    <!-- Left eye: smile arc (closed in prayer) -->
+    <path d="M115,155 Q122,162 129,155" fill="none" stroke="#7a5c3d" stroke-width="3" stroke-linecap="round"/>
+    <!-- Right eye -->
+    <path d="M160,155 Q167,162 174,155" fill="none" stroke="#7a5c3d" stroke-width="3" stroke-linecap="round"/>
+    <!-- Smile -->
+    <path d="M128,175 Q145,185 162,175" fill="none" stroke="#7a5c3d" stroke-width="3" stroke-linecap="round"/>
+    <!-- Rosy cheeks -->
+    <circle cx="112" cy="168" r="10" fill="#e88fa0" opacity="0.4"/>
+    <circle cx="178" cy="168" r="10" fill="#e88fa0" opacity="0.4"/>
+  </g>
+
+  <!-- Ground: mosque silhouette strip at bottom -->
+  <g opacity="0.85">
+    <!-- Ground -->
+    <rect x="0" y="400" width="512" height="112" fill="#0d1832"/>
+    <!-- Mosque dome -->
+    <ellipse cx="256" cy="400" rx="70" ry="30" fill="#1a2d5a"/>
+    <rect x="186" y="370" width="140" height="35" fill="#1a2d5a"/>
+    <!-- Minaret left -->
+    <rect x="140" y="350" width="22" height="55" fill="#1a2d5a"/>
+    <ellipse cx="151" cy="350" rx="11" ry="6" fill="#243a7a"/>
+    <circle cx="151" cy="344" r="4" fill="#f0b429"/>
+    <!-- Minaret right -->
+    <rect x="350" y="350" width="22" height="55" fill="#1a2d5a"/>
+    <ellipse cx="361" cy="350" rx="11" ry="6" fill="#243a7a"/>
+    <circle cx="361" cy="344" r="4" fill="#f0b429"/>
+    <!-- Mosque door arch -->
+    <path d="M235,405 Q256,385 277,405 L277,435 L235,435 Z" fill="#0d1832"/>
+    <!-- Moon on dome -->
+    <path d="M246,370 A14,14,0,0,1,266,370 A10,10,0,0,0,246,370 Z" fill="#f0b429"/>
+    <circle cx="271" cy="362" r="4" fill="#f0b429"/>
+    <!-- Small stars near mosque -->
+    <circle cx="180" cy="365" r="2" fill="#f0b429" opacity="0.8"/>
+    <circle cx="340" cy="360" r="2" fill="#ffe066" opacity="0.8"/>
+    <circle cx="310" cy="380" r="1.5" fill="#fff" opacity="0.6"/>
+  </g>
+
+  <!-- Floating food/Iftar elements (subtle) -->
+  <text x="55" y="380" font-size="28" opacity="0.7">🌙</text>
+  <text x="420" y="370" font-size="24" opacity="0.6">⭐</text>
+
+  <!-- Gold border ring around icon -->
+  <circle cx="256" cy="256" r="248" fill="none" stroke="#f0b429" stroke-width="6" opacity="0.5"/>
+  <circle cx="256" cy="256" r="240" fill="none" stroke="#f0b429" stroke-width="1.5" opacity="0.2"/>
+</svg>
